@@ -1,0 +1,102 @@
+[
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-12 18:29:52",
+        "attack_type": "Invalid_Routing",
+        "mitre_technique": "T1046 - Network Service Discovery",
+        "payload": "Route [admin.orders] not defined. (View: /home/noah/Downloads/DeliverEats-main/resources/views/admin...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "MEDIUM"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-13 07:04:47",
+        "attack_type": "Invalid_Routing",
+        "mitre_technique": "T1046 - Network Service Discovery",
+        "payload": "Route [admin.orders] not defined. (View: /home/noah/Downloads/DeliverEats-main/resources/views/admin...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "MEDIUM"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-13 07:12:41",
+        "attack_type": "Application_Error",
+        "mitre_technique": "T1005 - Data from Local System",
+        "payload": "The \"--fresh\" option does not exist. {\"exception\":\"[object] (Symfony\\\\Component\\\\Console\\\\Exception\\...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "HIGH"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-13 07:14:40",
+        "attack_type": "Database_Anomaly",
+        "mitre_technique": "T1190 - Exploit Public-Facing Application",
+        "payload": "SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: users.email (Connectio...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "CRITICAL"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-13 09:07:17",
+        "attack_type": "Invalid_Routing",
+        "mitre_technique": "T1046 - Network Service Discovery",
+        "payload": "Route [admin.orders] not defined. (View: /home/noah/Downloads/DeliverEats-main/resources/views/admin...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "MEDIUM"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-13 09:09:18",
+        "attack_type": "Application_Error",
+        "mitre_technique": "T1005 - Data from Local System",
+        "payload": "The \"--compact\" option does not exist. {\"exception\":\"[object] (Symfony\\\\Component\\\\Console\\\\Exceptio...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "HIGH"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-13 09:11:24",
+        "attack_type": "Invalid_Routing",
+        "mitre_technique": "T1046 - Network Service Discovery",
+        "payload": "Route [admin.simulate.cleanup] not defined. (View: /home/noah/Downloads/DeliverEats-main/resources/v...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "MEDIUM"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-14 02:55:00",
+        "attack_type": "Database_Anomaly",
+        "mitre_technique": "T1190 - Exploit Public-Facing Application",
+        "payload": "SQLSTATE[HY000] Integrity constraint violation: 19 UNIQUE constraint failed (SIMULATED INJECTED ERRO...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "CRITICAL"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-14 00:05:00",
+        "attack_type": "Application_Error",
+        "mitre_technique": "T1005 - Data from Local System",
+        "payload": "\u062e\u0637\u0623 - \u0641\u0634\u0644 \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u0637\u0644\u0628 {\"exception\":\"InvalidOrderException\",\"message\":\"\u0644\u0627 \u064a\u0648\u062c\u062f \u0639\u0646\u0627\u0635\u0631 \u0641\u064a \u0627\u0644\u0633\u0644\u0629\",\"cart_...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "HIGH"
+    },
+    {
+        "ip": "DeliverEats_App",
+        "timestamp": "2026-05-14 00:05:00",
+        "attack_type": "Application_Error",
+        "mitre_technique": "T1005 - Data from Local System",
+        "payload": "\u062e\u0637\u0623 \u062d\u0631\u062c - \u0641\u0634\u0644 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a {\"database\":\"sqlite\",\"connection_time\":\"5s\",\"status\":\"timeout\"...",
+        "full_path": "Env: local",
+        "user_agent": "Internal",
+        "severity": "HIGH"
+    }
+]

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardian SOC | Enterprise Forensics</title>
+    <!-- Chart.js for Professional Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --bg-base: #0b1120;
+            --bg-panel: rgba(30, 41, 59, 0.6);
+            --bg-sidebar: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-light: rgba(255, 255, 255, 0.08);
+            
+            --brand: #38bdf8;
+            --brand-glow: rgba(56, 189, 248, 0.3);
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --purple: #8b5cf6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            padding: 24px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-main);
+        }
+
+        .brand i { color: var(--brand); text-shadow: 0 0 10px var(--brand-glow); }
+
+        .nav-menu { flex: 1; padding: 20px 0; }
+        
+        .nav-item {
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(56, 189, 248, 0.05);
+            color: var(--brand);
+            border-left-color: var(--brand);
+        }
+
+        .generate-btn {
+            margin: 20px;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--brand), #2563eb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.3s;
+        }
+        .generate-btn:hover { opacity: 0.9; }
+
+        /* --- Main Content --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(239, 68, 68, 0.05) 0px, transparent 50%);
+            overflow-y: auto;
+        }
+
+        .topbar {
+            height: 70px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .topbar-status { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--success); }
+        .pulse { width: 8px; height: 8px; background-color: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(0.95); opacity: 0.5;} 50% { transform: scale(1.2); opacity: 1;} 100% { transform: scale(0.95); opacity: 0.5;} }
+
+        .content-area { padding: 30px; }
+        .section-title { font-size: 1.8rem; font-weight: 600; margin-bottom: 24px; color: var(--text-main); display: flex; align-items: center; gap: 10px;}
+
+        /* --- Cards & Stats --- */
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 30px; }
+        
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        .stat-card { display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        .stat-total::before { background: var(--brand); }
+        .stat-waf::before { background: var(--warning); }
+        .stat-ids::before { background: var(--danger); }
+        .stat-auth::before { background: var(--purple); }
+
+        .stat-title { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .stat-value { font-size: 2.5rem; font-weight: 700; color: var(--text-main); }
+
+        /* --- Charts --- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 30px; }
+        .chart-container { height: 300px; position: relative; }
+
+        /* --- Tables --- */
+        .table-wrapper { overflow-x: auto; margin-top: 15px;}
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 16px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border-light); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px;}
+        td { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.03); color: #cbd5e1; }
+        tr:hover td { background-color: rgba(255,255,255,0.02); }
+
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px;}
+        .badge.critical { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3);}
+        .badge.high { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3);}
+
+        .mono { font-family: 'Courier New', Courier, monospace; }
+        .payload { color: var(--danger); background: rgba(0,0,0,0.3); padding: 3px 6px; border-radius: 4px; word-break: break-all;}
+
+        /* Tab Management */
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-shield-halved"></i> Guardian SOC
+        </div>
+        <div class="nav-menu">
+            <a class="nav-item active" onclick="switchTab('overview')">
+                <i class="fa-solid fa-chart-line"></i> Global Overview (ELK)
+            </a>
+            <a class="nav-item" onclick="switchTab('waf')">
+                <i class="fa-solid fa-fire-shield"></i> WAF Alerts (ModSecurity)
+            </a>
+            <a class="nav-item" onclick="switchTab('ids')">
+                <i class="fa-solid fa-server"></i> Host IDS (OSSEC)
+            </a>
+        </div>
+        <button class="generate-btn" onclick="generateReport()">
+            <i class="fa-solid fa-file-export"></i> Export Report
+        </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="color: var(--text-muted); font-size: 0.9rem;">
+                    <i class="fa-solid fa-clock"></i> Live Feed: <span id="current-time"></span>
+                </div>
+                <select id="logSourceSelector" onchange="switchLogSource()" style="background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border-light); padding: 5px 10px; border-radius: 5px; outline: none; cursor: pointer;">
+                    <option value="forensic_app_results.json">DeliverEats App Logs (Laravel.log)</option>
+                    <option value="forensic_results.json">Simulated Test Logs (Access.log)</option>
+                </select>
+            </div>
+            <div class="topbar-status">
+                <div class="pulse"></div>
+                Sensors Active & Monitoring
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <!-- OVERVIEW TAB -->
+            <div id="overview" class="tab-content active">
+                <h2 class="section-title"><i class="fa-solid fa-globe"></i> Enterprise Security Posture</h2>
+                
+                <div class="grid-4">
+                    <div class="card stat-card stat-total">
+                        <span class="stat-title">Total Malicious Events</span>
+                        <span class="stat-value" id="stat-total">0</span>
+                    </div>
+                    <div class="card stat-card stat-waf">
+                        <span class="stat-title">Web Exploits (WAF)</span>
+                        <span class="stat-value" id="stat-web">0</span>
+                    </div>
+                    <div class="card stat-card stat-ids">
+                        <span class="stat-title">System Exploits (IDS)</span>
+                        <span class="stat-value" id="stat-sys">0</span>
+                    </div>
+                    <div class="card stat-card stat-auth">
+                        <span class="stat-title">Auth Brute-Force</span>
+                        <span class="stat-value" id="stat-bf">0</span>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: var(--text-muted); font-size: 0.9rem;">Threat Vector Distribution</h3>
+                        <div class="chart-container"><canvas id="pieChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: var(--text-muted); font-size: 0.9rem;">Top Threat Actors (IP)</h3>
+                        <div class="chart-container"><canvas id="barChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WAF TAB -->
+            <div id="waf" class="tab-content">
+                <h2 class="section-title"><i class="fa-solid fa-fire-shield" style="color: var(--warning)"></i> ModSecurity WAF Logs</h2>
+                <div class="card">
+                    <p style="color: var(--text-muted); margin-bottom: 15px;">Monitoring L7 HTTP traffic for SQL Injection, XSS, and Path Traversal.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Attacker IP</th>
+                                    <th>Attack Type</th>
+                                    <th>MITRE Tech</th>
+                                    <th>Payload Signature</th>
+                                </tr>
+                            </thead>
+                            <tbody id="waf-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IDS TAB -->
+            <div id="ids" class="tab-content">
+                <h2 class="section-title"><i class="fa-solid fa-server" style="color: var(--danger)"></i> OSSEC Host IDS Alerts</h2>
+                <div class="card">
+                    <p style="color: var(--text-muted); margin-bottom: 15px;">Monitoring system-level anomalies, Command Injection, and SSRF attempts.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Attacker IP</th>
+                                    <th>Attack Type</th>
+                                    <th>Severity</th>
+                                    <th>Injected Command / Target</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ids-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        // Live Time
+        setInterval(() => {
+            document.getElementById('current-time').innerText = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // Chart Instances
+        let pieChart, barChart;
+
+        let currentDataSource = 'forensic_app_results.json';
+
+        function switchLogSource() {
+            currentDataSource = document.getElementById('logSourceSelector').value;
+            fetchForensics();
+        }
+
+        async function fetchForensics() {
+            try {
+                const res = await fetch(currentDataSource);
+                const data = await res.json();
+                processForensics(data);
+            } catch (err) {
+                console.error("Failed to load forensics data", err);
+            }
+        }
+
+        // Category definitions — any attack type maps to one of these buckets
+        const WAF_TYPES = ['SQL_Injection', 'XSS', 'Path_Traversal', 'Database_Anomaly', 'Invalid_Routing'];
+        const IDS_TYPES = ['Command_Injection', 'SSRF', 'Application_Error', 'DDoS'];
+        const AUTH_TYPES = ['Brute_Force'];
+
+        function processForensics(data) {
+            let webCount = 0, sysCount = 0, bfCount = 0;
+            let typeMap = {}, ipMap = {};
+
+            const wafTbody = document.getElementById('waf-table-body');
+            const idsTbody = document.getElementById('ids-table-body');
+            wafTbody.innerHTML = ''; idsTbody.innerHTML = '';
+
+            data.forEach(log => {
+                const type = log.attack_type;
+
+                // Aggregation
+                typeMap[type] = (typeMap[type] || 0) + 1;
+                ipMap[log.ip] = (ipMap[log.ip] || 0) + 1;
+
+                const tr = document.createElement('tr');
+                const sevClass = log.severity === 'CRITICAL' ? 'critical' : 'high';
+
+                if (WAF_TYPES.includes(type)) {
+                    webCount++;
+                    tr.innerHTML = `
+                        <td style="color: var(--text-muted); font-size: 0.85em;">${log.timestamp}</td>
+                        <td style="font-weight: 500;">${log.ip}</td>
+                        <td style="color: var(--warning)">${type.replace(/_/g, ' ')}</td>
+                        <td><span class="mono" style="color: #93c5fd;">${log.mitre_technique}</span></td>
+                        <td><span class="mono payload">${escapeHtml(log.payload)}</span></td>
+                    `;
+                    wafTbody.appendChild(tr);
+                }
+                else if (IDS_TYPES.includes(type)) {
+                    sysCount++;
+                    tr.innerHTML = `
+                        <td style="color: var(--text-muted); font-size: 0.85em;">${log.timestamp}</td>
+                        <td style="font-weight: 500; color: var(--danger)">${log.ip}</td>
+                        <td>${type.replace(/_/g, ' ')}</td>
+                        <td><span class="badge ${sevClass}">${log.severity}</span></td>
+                        <td><span class="mono payload">${escapeHtml(log.payload)}</span> <br><span style="font-size:0.8em; color:var(--text-muted)">via ${log.full_path}</span></td>
+                    `;
+                    idsTbody.appendChild(tr);
+                }
+                else if (AUTH_TYPES.includes(type)) {
+                    bfCount++;
+                    // Also show brute force in WAF table for visibility
+                    tr.innerHTML = `
+                        <td style="color: var(--text-muted); font-size: 0.85em;">${log.timestamp}</td>
+                        <td style="font-weight: 500; color: var(--danger)">${log.ip}</td>
+                        <td style="color: var(--danger)">${type.replace(/_/g, ' ')}</td>
+                        <td><span class="mono" style="color: #93c5fd;">${log.mitre_technique}</span></td>
+                        <td><span class="mono payload">${escapeHtml(log.payload)}</span></td>
+                    `;
+                    wafTbody.appendChild(tr);
+                }
+            });
+
+            // Update Stats — accurate counts
+            document.getElementById('stat-total').innerText = data.length;
+            document.getElementById('stat-web').innerText = webCount;
+            document.getElementById('stat-sys').innerText = sysCount;
+            document.getElementById('stat-bf').innerText = bfCount;
+
+            updateCharts(typeMap, ipMap);
+        }
+
+        // Prevent XSS in payload display
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        function updateCharts(typeMap, ipMap) {
+            // Pie Chart
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            if (pieChart) pieChart.destroy();
+            pieChart = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(typeMap).map(k => k.replace('_', ' ')),
+                    datasets: [{
+                        data: Object.values(typeMap),
+                        backgroundColor: ['#ef4444', '#f59e0b', '#38bdf8', '#8b5cf6', '#10b981', '#f43f5e'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: {family: 'Inter'} } } }, cutout: '70%' }
+            });
+
+            // Bar Chart
+            const sortedIPs = Object.entries(ipMap).sort((a,b) => b[1] - a[1]).slice(0, 5);
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            if (barChart) barChart.destroy();
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: sortedIPs.map(i => i[0]),
+                    datasets: [{
+                        label: 'Incidents',
+                        data: sortedIPs.map(i => i[1]),
+                        backgroundColor: '#38bdf8',
+                        borderRadius: 6
+                    }]
+                },
+                options: { 
+                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
+
+        function generateReport() {
+            // Logic to download the currently active JSON report file
+            window.open(currentDataSource, '_blank');
+            const reportName = currentDataSource === 'forensic_app_results.json' ? 'DeliverEats App Logs' : 'Simulated Test Logs';
+            alert(`Forensic Report data for ${reportName} exported successfully!`);
+        }
+
+        // Init
+        fetchForensics();
+        setInterval(fetchForensics, 5000);
+    </script>
+</body>
+</html>
